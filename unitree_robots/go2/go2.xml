@@ -21,7 +21,18 @@
       </default>
       <default class="knee">
         <joint range="-2.7227 -0.83776"/>
-        <motor ctrlrange="-45.43 45.43"/>
+        <!-- EXPERIMENTAL (2026-04-18): knee ctrlrange tightened from
+             +/-45.43 N.m (upstream Unitree default) to +/-23.4 N.m so the
+             Mujoco actuator ceiling matches the real Go2 motor firmware and
+             the Isaac Lab ``UnitreeActuatorCfg_Go2HV`` torque-speed curve
+             (Y2 = 23.4 N.m at zero speed). The loose upstream value let
+             policies that were trained against a 23 N.m cap in Isaac Lab
+             execute 2x larger knee torques in Mujoco, producing a
+             sim-to-sim dynamics gap the bipedal policy cannot absorb. This
+             value is conservative on hardware (the real motor firmware
+             will clip at ~23 N.m regardless) and should be kept in sync
+             with the UnitreeActuatorCfg_Go2HV Y2 constant. -->
+        <motor ctrlrange="-23.4 23.4"/>
       </default>
       <default class="visual">
         <geom type="mesh" contype="0" conaffinity="0" group="2"/>
@@ -29,8 +40,17 @@
       <default class="collision">
         <geom group="3"/>
         <default class="foot">
+          <!-- EXPERIMENTAL (2026-04-18): foot sliding friction raised from
+               0.4 to 0.8. With priority=1 the foot's friction wins over the
+               floor's, so this value is what the policy actually feels at
+               the foot-ground contact. The Isaac Lab training samples
+               effective mu_dynamic in [0.4, 1.2] (robot-side DR * fixed
+               ground mu=1.0 with multiply combine), so the upstream 0.4
+               sits at the extreme low edge of the training distribution.
+               0.8 centres Mujoco in the middle of that distribution and
+               matches measured Go2-rubber-on-laminate mu more closely. -->
           <geom size="0.022" pos="-0.002 0 -0.213" priority="1" condim="6"
-            friction="0.4 0.02 0.01"/>
+            friction="0.8 0.02 0.01"/>
         </default>
       </default>
     </default>
