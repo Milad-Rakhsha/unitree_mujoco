@@ -46,8 +46,6 @@ private:
 	std::unique_ptr<Joystick> js_;
 	int max_value_;
 };
-
-
 class SwitchJoystick : public unitree::common::UnitreeJoystick
 {
 public:
